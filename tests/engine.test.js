@@ -319,3 +319,12 @@ test('with continuous run off, the generator run ends after one repair', () => {
   assert.equal(game.events.filter(e => e.type === 'over').length, 1)
   assert.equal(game.events.filter(e => e.type === 'roundStart').length, 1)
 })
+
+test('turning the good zone off leaves only the great zone, except in endless', () => {
+  for (const mode of ['generator', 'healing']) {
+    const check = setup({ mode, modifiers: { goodZone: false } }).engine.buildSingle()
+    assert.equal(check.good, null)
+    assert.equal(check.end, check.great[1])
+  }
+  assert.ok(setup({ mode: 'endless', modifiers: { goodZone: false } }).engine.buildSingle().good)
+})

@@ -308,7 +308,7 @@ export class TrainerEngine {
     const great = spec.great * PERCENT * (own.greatSize ?? 1)
     // Capped so that both zones always fit on the dial.
     const room = LATEST_END - spec.earliest - great
-    const good = Math.min(spec.good * PERCENT * goodScale * (own.goodSize ?? 1), Math.max(0, room))
+    const good = own.goodZone === false ? 0 : Math.min(spec.good * PERCENT * goodScale * (own.goodSize ?? 1), Math.max(0, room))
     // A very wide zone has to start sooner to end before the top of the dial.
     const earliest = Math.min(spec.earliest, LATEST_END - great - good)
     const latest = Math.max(earliest, Math.min(330, LATEST_END - great - good))

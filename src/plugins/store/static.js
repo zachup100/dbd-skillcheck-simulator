@@ -141,6 +141,7 @@ const Static = {
     speed: 1,
     greatSize: 1,
     goodSize: 1,
+    goodZone: true,
     continuous: true,
     advertise: 'advertise_02',
     v: 1,

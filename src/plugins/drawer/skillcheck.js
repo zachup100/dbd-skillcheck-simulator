@@ -86,8 +86,8 @@ class Skillcheck {
     if (!spec) {
       return preview
     }
-    const { greatSize, goodSize } = GameState.getState().modifiers
-    const sizes = { great: spec.great * greatSize, good: spec.good * goodSize }
+    const { greatSize, goodSize, goodZone } = GameState.getState().modifiers
+    const sizes = { great: spec.great * greatSize, good: goodZone ? spec.good * goodSize : 0 }
     const start = Math.min(preview.great[0], 352 - (sizes.great + sizes.good) * 3.6)
     return { ...preview, ...zones(start, sizes) }
   }

@@ -17,6 +17,7 @@ const LIMITS = {
   wiggleGreat: [1, 30],
   wiggleGood: [0, 40],
 }
+const TOGGLES = ['continuous', 'goodZone']
 const SOUND = /^advertise_0[1-4]$/
 
 /** Bring a saved value back inside its slider, for when a range has shrunk. */
@@ -28,7 +29,7 @@ export function clampModifiers (modifiers) {
 
 export function encodeModifiers (modifiers, defaults) {
   return Object.keys(defaults)
-    .filter(key => (key in LIMITS || key === 'advertise' || key === 'continuous') && modifiers[key] !== defaults[key])
+    .filter(key => (key in LIMITS || key === 'advertise' || TOGGLES.includes(key)) && modifiers[key] !== defaults[key])
     .map(key => `${key}:${modifiers[key]}`)
     .join(',')
 }
@@ -40,8 +41,8 @@ export function decodeModifiers (text, defaults) {
     const [key, value] = part.split(':')
     if (key === 'advertise' && SOUND.test(value)) {
       result.advertise = value
-    } else if (key === 'continuous' && (value === 'true' || value === 'false')) {
-      result.continuous = value === 'true'
+    } else if (TOGGLES.includes(key) && (value === 'true' || value === 'false')) {
+      result[key] = value === 'true'
     } else if (Object.hasOwn(LIMITS, key) && value && Number.isFinite(Number(value))) {
       const [min, max] = LIMITS[key]
       result[key] = Math.min(max, Math.max(min, Number(value)))

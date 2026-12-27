@@ -29,6 +29,7 @@
         { key: 'goodSize', label: 'Good zone size', min: 0.25, max: 2, step: 0.05, format: times, hint: 'Hard checks have no good zone.' },
       ],
       toggles: [
+        { key: 'goodZone', label: 'Enable Good Zone', hint: 'Turn off to remove the good zone, so only a great counts.' },
         { key: 'continuous', label: 'Continuous run', hint: 'Generator only. Start another generator after each repair. Turn off to end the run when the first one is done.' },
       ],
     },
