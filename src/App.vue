@@ -60,8 +60,6 @@
       <nav aria-label="Tools" class="tools">
         <button class="share" type="button" @click="share">Share</button>
         <RouterLink v-for="page in tools" :key="page.path" :to="page.path">{{ page.nav }}</RouterLink>
-        <!-- A separate site in its own folder, so not a route -->
-        <a class="old" :href="`${BASE}v1/`">Old version</a>
       </nav>
     </div>
   </header>
@@ -158,8 +156,6 @@ header.dimmed:focus-within { opacity: 1; }
 .links .share:hover { color: var(--bone); }
 .links .share { border: 0; background: none; font: inherit; letter-spacing: inherit; cursor: pointer; }
 .links a.router-link-exact-active { color: var(--bone); box-shadow: inset 0 -3px var(--blood); }
-.links .old { margin-left: 8px; padding: 8px 12px; border: 1px solid var(--edge); }
-.links .old:hover { border-color: var(--dust); }
 .menu { display: none; margin-left: auto; }
 
 /* Film grain over everything. It jumps between a few positions instead of moving. */
@@ -217,7 +213,6 @@ footer a { color: var(--bone); }
   .links.open { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
   .modes,
   .tools { display: grid; justify-items: start; gap: 0; }
-  .links .old { margin: 8px 0 0; }
 }
 @media (max-width: 720px) {
   footer nav a { padding: 8px 0; }

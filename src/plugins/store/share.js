@@ -4,8 +4,8 @@
 const LIMITS = {
   speed: [0.5, 2.5],
   advertisetime: [0, 2000],
-  greatSize: [0.25, 3],
-  goodSize: [0.25, 3],
+  greatSize: [0.25, 5],
+  goodSize: [0.25, 2],
   frequency: [1000, 20_000],
   gentime: [10_000, 200_000],
   healtime: [8000, 60_000],
@@ -19,9 +19,16 @@ const LIMITS = {
 }
 const SOUND = /^advertise_0[1-4]$/
 
+/** Bring a saved value back inside its slider, for when a range has shrunk. */
+export function clampModifiers (modifiers) {
+  for (const [key, [min, max]] of Object.entries(LIMITS)) {
+    modifiers[key] = Math.min(max, Math.max(min, modifiers[key]))
+  }
+}
+
 export function encodeModifiers (modifiers, defaults) {
   return Object.keys(defaults)
-    .filter(key => (key in LIMITS || key === 'advertise') && modifiers[key] !== defaults[key])
+    .filter(key => (key in LIMITS || key === 'advertise' || key === 'continuous') && modifiers[key] !== defaults[key])
     .map(key => `${key}:${modifiers[key]}`)
     .join(',')
 }
@@ -33,6 +40,8 @@ export function decodeModifiers (text, defaults) {
     const [key, value] = part.split(':')
     if (key === 'advertise' && SOUND.test(value)) {
       result.advertise = value
+    } else if (key === 'continuous' && (value === 'true' || value === 'false')) {
+      result.continuous = value === 'true'
     } else if (Object.hasOwn(LIMITS, key) && value && Number.isFinite(Number(value))) {
       const [min, max] = LIMITS[key]
       result[key] = Math.min(max, Math.max(min, Number(value)))

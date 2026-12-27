@@ -114,7 +114,6 @@ location /assets/ {
 
 Do not send every address to `index.html`: each page has its own file, and unknown addresses should answer 404.
 
-The **Old version** link in the header opens `v1/` inside `BASE_PATH`. That folder is not part of this build: build the `v1` branch with `/v1/` as its `publicPath`, upload it there, and do not delete it when you upload a new `dist/`.
 
 ## Changelog
 

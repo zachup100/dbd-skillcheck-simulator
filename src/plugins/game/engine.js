@@ -198,8 +198,13 @@ export class TrainerEngine {
     this.check = null
     this.progress = won ? 1 : this.progress
     this.storm = 'idle'
-    this.breakUntil = this.t + ROUND_BREAK
+    const last = this.mode === 'generator' && this.mods.continuous === false
+    // An endless break keeps the next round from starting while the run closes.
+    this.breakUntil = last ? Infinity : this.t + ROUND_BREAK
     this.emit('roundEnd', { won })
+    if (last) {
+      this.emit('over')
+    }
   }
 
   addProgress (amount) {
@@ -302,9 +307,12 @@ export class TrainerEngine {
     const own = this.mode === 'endless' ? {} : this.mods
     const great = spec.great * PERCENT * (own.greatSize ?? 1)
     // Capped so that both zones always fit on the dial.
-    const good = Math.min(spec.good * PERCENT * goodScale * (own.goodSize ?? 1), LATEST_END - spec.earliest - great)
-    const latest = Math.max(spec.earliest, Math.min(330, LATEST_END - great - good))
-    const start = this.random(spec.earliest, latest)
+    const room = LATEST_END - spec.earliest - great
+    const good = Math.min(spec.good * PERCENT * goodScale * (own.goodSize ?? 1), Math.max(0, room))
+    // A very wide zone has to start sooner to end before the top of the dial.
+    const earliest = Math.min(spec.earliest, LATEST_END - great - good)
+    const latest = Math.max(earliest, Math.min(330, LATEST_END - great - good))
+    const start = this.random(earliest, latest)
 
     const check = {
       type,

@@ -18,19 +18,17 @@
       ],
     },
     {
-      title: 'Generator, healing and Decisive Strike zones',
-      fields: [
-        { key: 'greatSize', label: 'Great zone size', min: 0.25, max: 3, step: 0.05, format: times, hint: '1.00x is the size in the game.' },
-        { key: 'goodSize', label: 'Good zone size', min: 0.25, max: 3, step: 0.05, format: times, hint: 'Decisive Strike and hard checks have no good zone.' },
-      ],
-    },
-    {
       title: 'Generator and healing',
       fields: [
         { key: 'frequency', label: 'Longest wait between checks', min: 1000, max: 20_000, step: 500, format: seconds, hint: 'Each wait is random, from half a second up to this.' },
         { key: 'gentime', label: 'Generator repair time', min: 10_000, max: 200_000, step: 5000, format: seconds, hint: '90 seconds for one survivor.' },
         { key: 'healtime', label: 'Healing time', min: 8000, max: 60_000, step: 1000, format: seconds, hint: '16 seconds for one survivor.' },
         { key: 'hyperfocusStacksMax', label: 'Hyperfocus token limit', min: 1, max: 20, step: 1, format: String, hint: 'The game stops at 6.' },
+        { key: 'greatSize', label: 'Great zone size', min: 0.25, max: 5, step: 0.05, format: times, hint: '1.00x is the size in the game. Also applies to Decisive Strike.' },
+        { key: 'goodSize', label: 'Good zone size', min: 0.25, max: 2, step: 0.05, format: times, hint: 'Hard checks have no good zone.' },
+      ],
+      toggles: [
+        { key: 'continuous', label: 'Continuous run', hint: 'Generator only. Start another generator after each repair. Turn off to end the run when the first one is done.' },
       ],
     },
     {
@@ -88,6 +86,14 @@
           :initial="defaults[key]"
         />
       </div>
+
+      <CheckField
+        v-for="{ key, ...toggle } in group.toggles"
+        :key="key"
+        v-bind="toggle"
+        v-model="modifiers[key]"
+        class="toggle"
+      />
     </section>
 
     <section class="panel">
@@ -114,6 +120,7 @@
 .lead + .panel { margin-top: 36px; }
 h2 { margin-bottom: 18px; font-size: 1.9rem; }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 22px 48px; }
+.toggle { margin-top: 18px; }
 .sounds { display: flex; flex-wrap: wrap; gap: 8px; }
 .sounds [aria-pressed='true'] { background: var(--bone); border-color: var(--bone); color: var(--night); }
 </style>

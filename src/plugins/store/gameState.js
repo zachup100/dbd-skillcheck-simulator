@@ -1,5 +1,5 @@
 import { reactive } from 'vue'
-import { decodeModifiers } from '@/plugins/store/share'
+import { clampModifiers, decodeModifiers } from '@/plugins/store/share'
 import Static from '@/plugins/store/static'
 
 const STORAGE_KEY = 'gameState'
@@ -106,6 +106,7 @@ class GameState {
         saved.tier = perk.tierRange.at(-1)
       }
     }
+    clampModifiers(this.gameState.modifiers)
     this.importShared()
   }
 

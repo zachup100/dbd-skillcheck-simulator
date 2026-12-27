@@ -305,3 +305,17 @@ test('zone size modifiers scale the zones, except in endless', () => {
   const huge = setup({ mode: 'healing', modifiers: { greatSize: 3, goodSize: 3 }, perks: { thisisnothappening: { active: true, tier: 3 } } })
   assert.ok(huge.engine.buildSingle().end <= 360)
 })
+
+test('the widest zones still fit on the dial', () => {
+  for (const mode of ['generator', 'healing', 'ds']) {
+    const check = setup({ mode, modifiers: { greatSize: 5, goodSize: 2 } }).engine.buildSingle()
+    assert.ok(check.begin >= 0 && check.end <= 360, mode)
+  }
+})
+
+test('with continuous run off, the generator run ends after one repair', () => {
+  const game = setup({ modifiers: { continuous: false, gentime: 100 } })
+  game.run(10_000)
+  assert.equal(game.events.filter(e => e.type === 'over').length, 1)
+  assert.equal(game.events.filter(e => e.type === 'roundStart').length, 1)
+})
