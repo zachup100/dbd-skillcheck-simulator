@@ -1,38 +1,49 @@
 <script setup>
-  import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+  import { onBeforeUnmount, onMounted, ref } from 'vue'
+  import { CHECKS } from '@/plugins/game/engine'
   import Skillcheck from '@/plugins/drawer/skillcheck'
   import GameState from '@/plugins/store/gameState'
 
   const { modifiers } = GameState.getState()
   const canvas = ref(null)
   let dial = null
-  let observer = null
+  let frame = 0
+  let last = null
+  let angle = 0
 
-  function draw () {
-    const size = canvas.value?.clientWidth
+  // Redrawn every frame, so slider changes show at once.
+  function draw (now) {
+    frame = requestAnimationFrame(draw)
+    // Turned by the time since the last frame: a new speed then carries on without a jump.
+    const elapsed = last === null ? 0 : Math.min(50, now - last)
+    last = now
+    angle = (angle + elapsed * 360 * modifiers.speed / CHECKS.generator.rotation) % 360
+
+    const size = canvas.value.clientWidth
     if (!size) {
       return // hidden on narrow screens
     }
-    dial.resize(size)
+    if (size !== dial.size) {
+      dial.resize(size)
+    }
     dial.line = 2
+    dial.ctx.clearRect(0, 0, size, size)
     dial.ctx.save()
     dial.ctx.translate(size / 2, size / 2)
     dial.drawDial(dial.preview)
+    dial.drawNeedle(angle, 1)
     dial.ctx.restore()
   }
 
-  watch(() => [modifiers.greatSize, modifiers.goodSize], draw)
-
   onMounted(() => {
     dial = new Skillcheck(canvas.value, 'generator')
-    observer = new ResizeObserver(draw)
-    observer.observe(canvas.value)
+    frame = requestAnimationFrame(draw)
   })
-  onBeforeUnmount(() => observer?.disconnect())
+  onBeforeUnmount(() => cancelAnimationFrame(frame))
 </script>
 
 <template>
-  <canvas ref="canvas" aria-label="Preview of the generator skill check zones" role="img" />
+  <canvas ref="canvas" aria-label="Preview of the generator skill check zones and needle speed" role="img" />
 </template>
 
 <style scoped>
