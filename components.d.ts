@@ -13,6 +13,7 @@ declare module 'vue' {
   export interface GlobalComponents {
     AppDialog: typeof import('./src/components/AppDialog.vue')['default']
     CheckField: typeof import('./src/components/CheckField.vue')['default']
+    DialPreview: typeof import('./src/components/DialPreview.vue')['default']
     LoadoutDialog: typeof import('./src/components/LoadoutDialog.vue')['default']
     ModePage: typeof import('./src/components/ModePage.vue')['default']
     PerkIcon: typeof import('./src/components/PerkIcon.vue')['default']

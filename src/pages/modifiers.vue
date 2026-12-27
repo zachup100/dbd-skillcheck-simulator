@@ -19,6 +19,7 @@
     },
     {
       title: 'Generator and healing',
+      preview: true,
       fields: [
         { key: 'frequency', label: 'Longest wait between checks', min: 1000, max: 20_000, step: 500, format: seconds, hint: 'Each wait is random, from half a second up to this.' },
         { key: 'gentime', label: 'Generator repair time', min: 10_000, max: 200_000, step: 5000, format: seconds, hint: '90 seconds for one survivor.' },
@@ -94,6 +95,8 @@
         v-model="modifiers[key]"
         class="toggle"
       />
+
+      <DialPreview v-if="group.preview" class="preview" />
     </section>
 
     <section class="panel">
@@ -121,6 +124,12 @@
 h2 { margin-bottom: 18px; font-size: 1.9rem; }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 22px 48px; }
 .toggle { margin-top: 18px; }
+/* Sits in the margin beside its panel, so nothing on the page moves. Hidden where there is no margin. */
+.panel { position: relative; }
+.preview { display: none; }
+@media (min-width: 1240px) {
+  .preview { display: block; position: absolute; top: 0; left: calc(100% - 12px); width: min(340px, calc((100vw - 100%) / 2 * 1.05)); }
+}
 .sounds { display: flex; flex-wrap: wrap; gap: 8px; }
 .sounds [aria-pressed='true'] { background: var(--bone); border-color: var(--bone); color: var(--night); }
 </style>
