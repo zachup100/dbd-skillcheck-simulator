@@ -1,4 +1,5 @@
 import { reactive } from 'vue'
+import { decodeModifiers } from '@/plugins/store/share'
 import Static from '@/plugins/store/static'
 
 const STORAGE_KEY = 'gameState'
@@ -104,6 +105,23 @@ class GameState {
       if (perk.tierRange && !perk.tierRange.includes(saved.tier)) {
         saved.tier = perk.tierRange.at(-1)
       }
+    }
+    this.importShared()
+  }
+
+  /** Apply the modifiers of a share link, once, if the person agrees. */
+  importShared () {
+    const url = new URL(window.location.href)
+    const text = url.searchParams.get('mods')
+    if (text === null) {
+      return
+    }
+    // Off the address bar first, so that a reload does not ask again.
+    url.searchParams.delete('mods')
+    window.history.replaceState(window.history.state, '', url)
+    if (window.confirm('Use the shared modifier settings? They replace your current modifiers.')) {
+      Object.assign(this.gameState.modifiers, decodeModifiers(text, Static.modifiers))
+      this.saveState()
     }
   }
 

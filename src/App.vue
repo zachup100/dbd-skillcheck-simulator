@@ -4,7 +4,8 @@
   import { MODES, PAGES, REPO } from '@/content/site'
   import { inputInit } from '@/plugins/input'
   import GameState from '@/plugins/store/gameState'
-  import { toasts } from '@/plugins/toast'
+  import { encodeModifiers } from '@/plugins/store/share'
+  import { toast, toasts } from '@/plugins/toast'
 
   const BASE = import.meta.env.BASE_URL
 
@@ -18,6 +19,20 @@
     // Off the link that was clicked, so Enter starts a run instead of following it again.
     document.querySelector('#main').focus({ preventScroll: true })
   }, { flush: 'post' })
+
+  async function share () {
+    const url = new URL(BASE, window.location.origin)
+    const mods = encodeModifiers(state.modifiers, GameState.getStatics().modifiers)
+    if (mods) {
+      url.searchParams.set('mods', mods)
+    }
+    try {
+      await navigator.clipboard.writeText(url.href)
+      toast(mods ? 'Link with your modifiers copied' : 'Link copied. No modifiers are changed.')
+    } catch {
+      window.prompt('Copy this link', url.href)
+    }
+  }
 
   onMounted(() => {
     GameState.load()
@@ -43,6 +58,7 @@
       </nav>
 
       <nav aria-label="Tools" class="tools">
+        <button class="share" type="button" @click="share">Share</button>
         <RouterLink v-for="page in tools" :key="page.path" :to="page.path">{{ page.nav }}</RouterLink>
         <!-- A separate site in its own folder, so not a route -->
         <a class="old" :href="`${BASE}v1/`">Old version</a>
@@ -136,8 +152,11 @@ header.dimmed:focus-within { opacity: 1; }
 .links { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 16px; font: 400 1.375rem/1 var(--display); letter-spacing: 0.03em; white-space: nowrap; }
 .modes,
 .tools { display: flex; align-items: center; gap: clamp(0px, 0.5vw, 10px); }
-.links a { padding: 12px 8px; color: var(--dust); text-decoration: none; }
-.links a:hover { color: var(--bone); }
+.links a,
+.links .share { padding: 12px 8px; color: var(--dust); text-decoration: none; }
+.links a:hover,
+.links .share:hover { color: var(--bone); }
+.links .share { border: 0; background: none; font: inherit; letter-spacing: inherit; cursor: pointer; }
 .links a.router-link-exact-active { color: var(--bone); box-shadow: inset 0 -3px var(--blood); }
 .links .old { margin-left: 8px; padding: 8px 12px; border: 1px solid var(--edge); }
 .links .old:hover { border-color: var(--dust); }
