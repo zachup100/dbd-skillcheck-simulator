@@ -293,3 +293,15 @@ test('madness reverses about one check in four', () => {
     assert.ok(reversed > 800 && reversed < 1200, `${mode}: ${reversed} of 4000`)
   }
 })
+
+test('zone size modifiers scale the zones, except in endless', () => {
+  const widths = (mode, extra) => {
+    const check = setup({ mode, modifiers: extra, seed: 3 }).engine.buildSingle()
+    return [check.great[1] - check.great[0], check.good[1] - check.good[0]].map(width => Math.round(width))
+  }
+  const big = { greatSize: 2, goodSize: 0.5 }
+  assert.deepEqual(widths('generator', big), [22, 23])
+  assert.deepEqual(widths('endless', big), widths('endless', {}))
+  const huge = setup({ mode: 'healing', modifiers: { greatSize: 3, goodSize: 3 }, perks: { thisisnothappening: { active: true, tier: 3 } } })
+  assert.ok(huge.engine.buildSingle().end <= 360)
+})

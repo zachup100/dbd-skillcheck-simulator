@@ -4,6 +4,7 @@
  */
 
 import { CHECKS } from '@/plugins/game/engine'
+import GameState from '@/plugins/store/gameState'
 
 const COLORS = {
   bone: '#eef0e6',
@@ -80,7 +81,13 @@ class Skillcheck {
 
   /** The dial shown before and after a run. */
   get preview () {
-    return PREVIEWS[this.mode]
+    const preview = PREVIEWS[this.mode]
+    const spec = CHECKS[this.mode]
+    if (!spec) {
+      return preview
+    }
+    const { greatSize, goodSize } = GameState.getState().modifiers
+    return { ...preview, ...zones(preview.great[0], { great: spec.great * greatSize, good: spec.good * goodSize }) }
   }
 
   playDemo (now, still = false) {

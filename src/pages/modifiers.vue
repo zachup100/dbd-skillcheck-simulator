@@ -8,12 +8,20 @@
 
   const seconds = ms => `${(ms / 1000).toFixed(1)} s`
   const degrees = value => `${value}°`
+  const times = v => `${v.toFixed(2)}x`
   const groups = [
     {
       title: 'Every check',
       fields: [
         { key: 'speed', label: 'Needle speed', min: 0.5, max: 2.5, step: 0.05, format: v => `${v.toFixed(2)}x`, hint: '1.00x is the speed of the game.' },
         { key: 'advertisetime', label: 'Warning before the check', min: 0, max: 2000, step: 50, format: seconds, hint: 'Time between the sound and the dial.' },
+      ],
+    },
+    {
+      title: 'Generator, healing and Decisive Strike zones',
+      fields: [
+        { key: 'greatSize', label: 'Great zone size', min: 0.25, max: 3, step: 0.05, format: times, hint: '1.00x is the size in the game.' },
+        { key: 'goodSize', label: 'Good zone size', min: 0.25, max: 3, step: 0.05, format: times, hint: 'Decisive Strike and hard checks have no good zone.' },
       ],
     },
     {

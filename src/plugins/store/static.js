@@ -139,6 +139,8 @@ const Static = {
     wiggleGood: 25,
     wiggleDuration: 16_000,
     speed: 1,
+    greatSize: 1,
+    goodSize: 1,
     advertise: 'advertise_02',
     v: 1,
   },

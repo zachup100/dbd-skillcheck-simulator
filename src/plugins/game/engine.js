@@ -298,8 +298,11 @@ export class TrainerEngine {
     }
 
     const spec = CHECKS[type]
-    const great = spec.great * PERCENT
-    const good = spec.good * PERCENT * goodScale
+    // Endless keeps the game's own sizes, so that records stay comparable.
+    const own = this.mode === 'endless' ? {} : this.mods
+    const great = spec.great * PERCENT * (own.greatSize ?? 1)
+    // Capped so that both zones always fit on the dial.
+    const good = Math.min(spec.good * PERCENT * goodScale * (own.goodSize ?? 1), LATEST_END - spec.earliest - great)
     const latest = Math.max(spec.earliest, Math.min(330, LATEST_END - great - good))
     const start = this.random(spec.earliest, latest)
 
